@@ -1,121 +1,120 @@
 # luci-app-dufs
 
-LuCI 应用插件，用于在 OpenWrt 路由器上通过 Web 界面管理 [dufs](https://github.com/sigoden/dufs) 文件服务器。
+A LuCI application plugin for managing the [dufs](https://github.com/sigoden/dufs) file server via a web interface on OpenWrt routers.
 
 ![demo](./demo.avif)
 
-## 功能特性
+## Features
 
-- 支持静态文件服务
-- 支持文件上传/下载
-- 支持文件夹打包下载为 ZIP
-- 支持搜索文件
-- 支持 WebDAV 协议
-- 支持访问控制（用户名/密码认证）
-- 支持 HTTPS
-- 支持自定义端口和路径前缀
+- Supports static file serving
+- Supports file uploads and downloads
+- Supports downloading entire folders as ZIP files
+- Supports file search
+- Supports the WebDAV protocol
+- Supports access control (username/password authentication)
+- Supports HTTPS
+- Supports custom ports and path prefixes
 
-## 安装方式
+## Installation Methods
 
-### 方式一：直接安装预构建的 IPK（推荐）
+### Method 1: Directly Install a Pre-built IPK (Recommended)
 
-从项目的 [Release 页面](https://github.com/macm4/luci-app-dufs/releases) 下载最新的 `.ipk` 文件，然后通过 OpenWrt 安装。
+Download the latest `.ipk` file from the project’s [Release page](https://github.com/macm4/luci-app-dufs/releases), then install it via OpenWrt.
 
 
 
 
 ---
 
-### 方式二：手动构建 IPK
+### Method 2: Manually Build the IPK
 
-如果你需要使用最新版本的 dufs，或者想自己构建，可以按照以下步骤操作：
+If you need to use the latest version of dufs or want to build it yourself, follow these steps:
 
-#### 步骤 1：下载并准备 dufs 源码
+#### Step 1: Download and Prepare the dufs Source Code
 
-访问 [dufs GitHub Releases](https://github.com/sigoden/dufs/releases) 页面，下载对应架构的压缩包。
+Visit the [dufs GitHub Releases](https://github.com/sigoden/dufs/releases) page and download the archive for your architecture.
 
-对于大多数 ARM 架构的 OpenWrt 路由器，选择 `aarch64-unknown-linux-musl.tar.gz`（AArch64/ARM64）：
+For most OpenWrt routers based on the ARM architecture, select `aarch64-unknown-linux-musl.tar.gz` (AArch64/ARM64):
 
 ```sh
-# 在本地电脑上操作
-# 1. 下载本项目源码，cd 进入文件夹
+# Perform the following steps on your local computer
+# 1. Download the project source code and navigate to the folder using `cd`
 
 
-# 2. 下载dufs（假设为 0.45.0，请根据实际版本号修改）
-curl -L -o dufs.tar.gz "https://github.com/sigoden/dufs/releases/download/v0.45.0/dufs-v0.45.0-aarch64-unknown-linux-musl.tar.gz"
+# 2. Download dufs (assuming version 0.45.0; please adjust according to the actual version number)
+curl -L -o dufs.tar.gz “https://github.com/sigoden/dufs/releases/download/v0.45.0/dufs-v0.45.0-aarch64-unknown-linux-musl.tar.gz”
 
-# 3. 解压
+# 3. Extract
 tar -xzf dufs.tar.gz
 ```
 
 
-#### 步骤 2：将 dufs 二进制文件放入项目目录
+#### Step 2: Place the dufs binary file in the project directory
 
-将解压出来的 `dufs` 可执行文件复制到本项目的对应目录：
+Copy the extracted `dufs` executable file to the corresponding directory in this project:
 
 ```sh
-# 复制二进制文件到 luci-app-dufs 的 bin 目录
+# Copy the binary file to the `bin` directory of `luci-app-dufs`
 cp dufs luci-app-dufs/root/usr/bin/dufs
 
-# 确保文件可执行
+# Ensure the file is executable
 chmod +x luci-app-dufs/root/usr/bin/dufs
 ```
 
-#### 步骤 3：执行构建脚本
+#### Step 3: Run the build script
 
 ```sh
-# 执行构建脚本
-# 参数说明：
-#   第一个参数：版本号（格式：dufs版本-修订号），如 0.45.0-4
-#   第二个参数：输出目录，如 ./dist
+# Run the build script
+# Parameter description:
+#   First parameter: Version number (format: dufs version-revision), e.g., 0.45.0-4
+#   Second parameter: Output directory, e.g., ./dist
 
 ./scripts/build_opkg_ipk.sh 0.45.0-4 ./dist
 ```
 
-**输出目录结构：**
+**Output directory structure:**
 
 ```
 ./dist/
-└── luci-app-dufs_0.45.0-4_all.ipk    # 生成的安装包
+└── luci-app-dufs_0.45.0-4_all.ipk    # Generated installation package
 ```
 
-#### 步骤 4：安装到路由器
+#### Step 4: Install on the Router
 
-通过 OpenWrt webui 安装
+Install via the OpenWrt web UI
 
-或
+or
 
 ```sh
-# 将生成的 IPK 文件上传到路由器
-scp ./dist/luci-app-dufs_0.45.0-4_all.ipk root@<路由器IP>:/tmp/
+# Upload the generated IPK file to the router
+scp ./dist/luci-app-dufs_0.45.0-4_all.ipk root@<router IP>:/tmp/
 
-# SSH 登录路由器并安装
-ssh root@<路由器IP>
+# Log in to the router via SSH and install
+ssh root@<router IP>
 opkg install /tmp/luci-app-dufs_0.45.0-4_all.ipk
 ```
 
 
-### 访问
+### Access
 
-服务启动后，通过以下地址访问：
+Once the service is running, access it via the following addresses:
 
-- **HTTP**: `http://<路由器IP>:5000/`
-- **WebDAV**: `http://<路由器IP>:5000/`（使用 WebDAV 客户端连接）
+- **HTTP**: `http://<router IP>:5000/`
+- **WebDAV**: `http://<router IP>:5000/` (connect using a WebDAV client)
 
 
 
-## 卸载
+## Uninstall
 
-通过 OpenWrt webui 卸载
+Uninstall via the OpenWrt web UI
 
-或
+or
 
 ```sh
-ssh root@<路由器IP>
+ssh root@<router IP>
 opkg remove luci-app-dufs
 ```
 
-## 相关链接
+## Related Links
 
-- [dufs 官方仓库](https://github.com/sigoden/dufs)
-
+- [dufs Official Repository](https://github.com/sigoden/dufs)
