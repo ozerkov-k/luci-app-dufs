@@ -1,6 +1,6 @@
 {
 	"luci-app-dufs": {
-		"description": "允许 luci-app-dufs 读写 UCI 配置",
+		"description": "Allow luci-app-dufs to read and write UCI configurations",
 		"read": {
 			"uci": [ "dufs" ],
 			"ubus": {
